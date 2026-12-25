@@ -14,7 +14,45 @@ An independent Python companion for [Gorchera](https://github.com/knewstimek/gor
 | Français | [Guide en français](docs/guide/fr/README.txt) |
 | हिन्दी | [हिन्दी मार्गदर्शिका](docs/guide/hi/README.txt) |
 
-## 5분 예제
+## Windows 빠른 설치 · v0.2.0
+
+**[GorcheraPlus.exe 다운로드](https://github.com/BC-0217/Gorchera-Plus/releases/download/v0.2.0/GorcheraPlus.exe)** · [SHA-256](https://github.com/BC-0217/Gorchera-Plus/releases/download/v0.2.0/SHA256SUMS.txt) · Windows x64
+
+1. EXE를 계속 사용할 폴더에 저장합니다. PowerShell에서 `Get-FileHash .\GorcheraPlus.exe -Algorithm SHA256` 결과를 배포 해시와 비교합니다.
+2. 더블클릭 후 **1 = Codex**, **2 = Claude Code**, **3 = 기타 클라이언트용 설정 JSON** 중 선택합니다. 1·2는 해당 CLI가 PATH에 있어야 합니다. 관리자 권한과 별도 Python, 원본 Gorchera는 필요 없습니다.
+3. 선택한 AI 클라이언트를 완전히 재시작하고 **“gorchera-plus의 plus_preflight를 빈 인자로 호출해 작업 순서만 보여 줘”**라고 요청하세요. 기본값은 예제 파일이며 실제 프로젝트를 자동으로 읽지 않습니다.
+4. EXE는 등록된 위치에서 직접 실행됩니다. 이동하거나 이름을 바꿀 때는 아래 제거 절차 후 다시 등록하세요.
+
+## Instructions for AI agents · AI 설치 및 사용 계약
+
+**When to use:** check a trusted plan before dispatch, summarize failed job records, check whether peer reviews have replies, or prepare a handoff. **Do not use** for arbitrary file search, running code, invoking reviewers, proving test correctness, or replacing an AI provider. The five MCP tools below are read-only. A successful preflight is not permission to execute.
+
+### Install only when the user requests it
+
+- Identify the intended client and scope first. Do not change other clients, overwrite an existing entry or change security settings. Use the downloaded, checksum-verified EXE from its permanent directory. Choose **one** command:
+  - Codex: `.\GorcheraPlus.exe install codex`
+  - Claude Code: `.\GorcheraPlus.exe install claude`
+  - Other stdio clients: `.\GorcheraPlus.exe install json` prints configuration. Merge only the new server entry into the client's supported format. It does not register automatically.
+- To connect an existing project, append `--plan "C:\work\trusted\plan.json"` to the selected command. Otherwise the installer creates a demo in `~/.gorchera-plus/demo`. Never label demo hashes or results as project evidence. Inspect the trusted plan, rules and paths before registration. Use a dedicated directory: plus_runs can expose other run records in the same folder.
+- **Source alternative** (Python 3.11+, no pip dependencies): from a permanent checkout run `python -I launch.py install codex`, `python -I launch.py install claude` or `python -I launch.py install json`. Keep both Python and the checkout in place.
+- Restart the client, check that all five tools appear, then call `plus_preflight` with `{}`. For the demo expect `layers: [["inspect","verify"],["review"]]` and `slots: 2`. If tools are unavailable, check `codex mcp get gorchera-plus` or `claude mcp get gorchera-plus` and verify paths. Report registration separately from a successful tool call.
+
+### Choose a tool by intent
+
+| User intent | MCP name and arguments | Interpret the result |
+| --- | --- | --- |
+| “실행 전에 의존성과 경로 확인” | `plus_preflight {}` | Plan ID, layers, slots, model routes. No jobs started. |
+| “어디서 막혔지?” | `plus_runs {}` | Local snapshots. Empty means no recorded runs. Never replay an uncertain submission. |
+| “실패 이유와 토큰 합계 알려줘” | `plus_audit {"jobs":[{"status":"failed","failure_reason":"timeout","token_usage":{"total_tokens":42}}]}` | Expect one timeout and 42 reported tokens. A classification is not a confirmed root cause. |
+| “반박에 답변이 빠졌는지 확인” | `plus_review` with `{"packet": ...}` where the value is the full [review JSON object](examples/review.json), not a filename | The example returns 2 reviewers and 2 exchanges. Escalate human_review=true. This checks structure, not truth. |
+| “인계용 요약 준비” | `plus_checkpoint_draft {}` | Requires a recorded run for the current plan. Returns counts and digest; never publishes them. |
+
+Use only approved, sanitized inputs. Do not request keys or send raw private logs. If no run exists, ask before running a plan. External worker jobs still require the separate Gorchera engine, provider credentials and explicit cost approval. MCP registration itself runs no jobs.
+
+**제거·교체 / Remove or switch plans:** inspect the existing entry first. With approval run only the relevant command: `codex mcp remove gorchera-plus` or `claude mcp remove --scope user gorchera-plus`. For manual JSON, remove only that entry. This leaves the EXE, plans and run history intact. Register again to switch paths; restart after plan changes.
+
+## 소스에서 로컬 검증하기
+
 
 Python 3.11 이상에서 저장소 루트로 이동합니다. 기본 예제에는 외부 패키지·계정·모델이 필요하지 않습니다.
 
@@ -43,7 +81,7 @@ python -m gplus review examples/review.json
 7. **사용량** — 입력 바이트와 지시문 길이를 제한합니다. 보고되지 않은 토큰은 0으로 보지 않습니다.
 8. **인계** — handoff는 실행 기록에서 상태별 건수와 해시를 추출합니다. RepoPlane 초안만 만들며 전송하지 않습니다.
 9. **상호 검토** — review는 제출한 의견의 근거·반박·답변과 모델명 일치를 검사합니다. 미해결 쟁점은 후속 작업을 막습니다. 모델을 호출하지 않습니다.
-10. **모니터링** — dashboard는 Tk로 1초마다 로컬 상태를 읽습니다. mcp는 사전 검사·기록·인계 초안만 제공하고 실행하지 않습니다.
+10. **모니터링** — dashboard는 Tk로 1초마다 로컬 상태를 읽습니다. mcp는 사전 검사·기록·인계 초안과 입력 데이터 분석·상호 검토를 제공하며 작업을 실행하지 않습니다.
 
 ## 상태 확인과 MCP 연결
 
@@ -56,6 +94,8 @@ python -m gplus mcp examples/plan.json
 
 | 도구 | 결과 |
 | --- | --- |
+| plus_audit | 전달한 작업 배열의 실패 유형과 보고된 토큰 합계 |
+| plus_review | 전달한 상호 검토 기록의 형식과 미해결 여부 |
 | plus_preflight | 현재 계획 ID, 의존 단계, 동시 작업 상한, 선택 경로 |
 | plus_runs | 계획 폴더의 .gplus 실행 기록 전체. 공유 범위별로 폴더를 분리하세요. |
 | plus_checkpoint_draft | 현재 계획 실행 후 상태 집계 및 해시. 자동 저장하지 않습니다. |
@@ -95,8 +135,14 @@ python -m gplus mcp examples/plan.json
 
 ## 검증
 
+Windows 빌드: Python 3.11과 PyInstaller 6.22.3에서 저장소 루트 기준으로 실행합니다.
+
+```powershell
+python -m PyInstaller --onefile --noupx --name GorcheraPlus --add-data "examples/plan.json;examples" --add-data "examples/review.json;examples" launch.py
+```
+
 ```sh
 python -m unittest discover -s tests -v
 ```
 
-0.1.0에서 로컬 예제와 MCP 연결을 확인했습니다. 외부 작업 제출·동시 처리·응답 유실은 모의 엔진으로 시험했습니다. 유료 모델을 사용한 실제 작업 실행은 검증하지 않았습니다. 원본 엔진 소스나 실행 파일은 포함하지 않습니다.
+0.2.0에서 로컬 예제와 MCP 연결을 확인했습니다. 외부 작업 제출·동시 처리·응답 유실은 모의 엔진으로 시험했습니다. 유료 모델을 사용한 실제 작업 실행은 검증하지 않았습니다. 원본 엔진 소스나 실행 파일은 포함하지 않습니다.

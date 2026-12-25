@@ -1,4 +1,10 @@
-Gorchera Plus 0.1.0 | Guide en français
+Gorchera Plus 0.2.0 | Guide en français
+
+Windows x64 : conservez l’EXE dans un dossier fixe. Choisissez 1 pour Codex, 2 pour Claude Code ou 3 pour le JSON manuel. Installez d’abord la CLI correspondante, puis redémarrez le client après inscription. Le plan initial est une démo. Les commandes Python ci-dessous concernent uniquement le code source.
+https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.2.0
+
+MCP: plus_preflight {} | plus_runs {} | plus_checkpoint_draft {}
++ plus_audit {"jobs":[{"status":"done"}]} | plus_review {"packet": …} (examples/review.json)
 
 Depuis la racine du dépôt, utilisez Python 3.11 ou plus récent. Cet exemple n’appelle aucun modèle. Vérifiez le plan et remplacez PLAN_ID par l’id affiché.
 
@@ -27,7 +33,7 @@ python -m gplus mcp examples/plan.json
 
 9. Relecture : review vérifie les preuves, objections, réponses et noms de modèles fournis. Les désaccords non résolus bloquent les tâches dépendantes. Aucun modèle n’est appelé.
 
-10. Suivi : dashboard lit l’état local chaque seconde avec Tk. mcp propose uniquement le contrôle, les relevés et le brouillon, sans lancer de tâches.
+10. Suivi : dashboard lit l’état local chaque seconde avec Tk. MCP: plus_preflight · plus_runs · plus_checkpoint_draft · plus_audit · plus_review.
 
 Les tâches réelles peuvent être payantes. La liste des écritures ne garantit pas l’isolation. Utilisez des dépôts de confiance. La connexion au moteur et des tâches simulées ont été testées, mais pas les appels payants.
 

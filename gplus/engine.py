@@ -18,7 +18,7 @@ class Engine:
         threading.Thread(target=self._reader,daemon=True).start()
         try:
             hello=self.rpc("initialize",dict(protocolVersion="2024-11-05",capabilities={},
-                clientInfo=dict(name="gorchera-plus",version="0.1.0")))
+                clientInfo=dict(name="gorchera-plus",version="0.2.0")))
             self.info=hello["serverInfo"]
             self._send(dict(jsonrpc="2.0",method="notifications/initialized",params={}))
             self.tools={t["name"] for t in self.rpc("tools/list",{})["tools"]}

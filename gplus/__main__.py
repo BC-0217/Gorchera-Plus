@@ -8,6 +8,7 @@ from pathlib import Path
 from .contracts import read_json, plan, digest, require
 from .workflow import audit, run, handoff, review
 from .engine import Engine
+from .setup import install
 
 def output(obj):
     print(json.dumps(obj, ensure_ascii=False, indent=2))
@@ -59,16 +60,32 @@ def serve(spec,base,folder):
             method=req["method"]
             if method=="initialize":
                 result={"protocolVersion":"2024-11-05","capabilities":{"tools":{}},
-                        "serverInfo":{"name":"gorchera-plus","version":"0.1.0"}}
+                        "serverInfo":{"name":"gorchera-plus","version":"0.2.0"}}
             elif method=="ping": result={}
             elif method=="tools/list":
                 result={"tools":[{"name":k,"description":desc,"inputSchema":{"type":"object",
                           "properties":{},"additionalProperties":False}} for k,desc in zip(tools,
                           ["Validate fixed plan (no execution)","Read local job states","Draft a redacted RepoPlane checkpoint"])]}
+                for name,field,kind,desc in [
+                    ("plus_audit","jobs","array","Group supplied job failures and token totals. No files or providers accessed."),
+                    ("plus_review","packet","object","Check supplied review exchanges, not factual correctness. No model calls.")]:
+                    result["tools"].append({"name":name,"description":desc,"inputSchema":{
+                        "type":"object","properties":{field:{"type":kind}},
+                        "required":[field],"additionalProperties":False}})
             elif method=="tools/call":
                 params=req["params"]
-                require(not params.get("arguments"),"no arguments accepted")
-                data=tools[params["name"]]()
+                args=params.get("arguments",{})
+                name=params["name"]
+                require(isinstance(args,dict),"expected object")
+                if name=="plus_audit":
+                    require(set(args)=={"jobs"} and isinstance(args["jobs"],list),"expected jobs")
+                    data=audit(args["jobs"])
+                elif name=="plus_review":
+                    require(set(args)=={"packet"},"expected packet")
+                    data=review(args["packet"])
+                else:
+                    require(not args,"no arguments accepted")
+                    data=tools[name]()
                 result={"content":[{"type":"text","text":json.dumps(data)}]}
             else: raise ValueError("unknown method")
             reply={"jsonrpc":"2.0","id":ident,"result":result}
@@ -84,6 +101,9 @@ def preflight(spec,base):
 def main():
     parser=argparse.ArgumentParser(description="Local-first Gorchera companion")
     sub=parser.add_subparsers(dest="cmd",required=True)
+    setup=sub.add_parser("install",help="Register a read-only MCP server or print JSON")
+    setup.add_argument("client",choices=("codex","claude","json"))
+    setup.add_argument("--plan",type=Path,help="Use a trusted plan instead of the local demo")
     sub.add_parser("doctor").add_argument("engine")
     for name in ("audit","review","handoff"):
         sub.add_parser(name).add_argument("file",type=Path)
@@ -95,6 +115,9 @@ def main():
             p.add_argument("--engine",help="separately installed Gorchera binary")
             p.add_argument("--seconds",type=int,default=120,choices=range(1,3601),metavar="1..3600")
     a=parser.parse_args()
+    if a.cmd=="install":
+        print(json.dumps(install(a.client,a.plan), indent=2))
+        return 0
     if a.cmd=="doctor":
         with tempfile.TemporaryDirectory() as root, Engine(a.engine,root) as eng:
             output({"server":eng.info,"tools":len(eng.tools),"fresh_jobs":len(eng.call("list_jobs") or [])})

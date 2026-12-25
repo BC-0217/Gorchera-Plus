@@ -1,4 +1,10 @@
-Gorchera Plus 0.1.0 | 한국어 안내서
+Gorchera Plus 0.2.0 | 한국어 안내서
+
+Windows x64: EXE를 고정 폴더에 저장하고 실행하세요. 1은 Codex, 2는 Claude Code, 3은 수동 설정 JSON입니다. 해당 CLI를 설치한 뒤 등록하고 클라이언트를 재시작하세요. 기본값은 예제입니다. 아래 Python 명령은 소스 사용 시에만 필요합니다.
+https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.2.0
+
+MCP: plus_preflight {} | plus_runs {} | plus_checkpoint_draft {}
++ plus_audit {"jobs":[{"status":"done"}]} | plus_review {"packet": …} (examples/review.json)
 
 Python 3.11 이상. 저장소 루트에서 아래 명령을 실행하세요. 예제는 외부 모델을 호출하지 않습니다. plan 결과를 검토하고 PLAN_ID를 출력된 id로 바꾸세요.
 
@@ -27,7 +33,7 @@ python -m gplus mcp examples/plan.json
 
 9. 상호 검토: review는 제출한 의견의 근거·반박·답변과 모델명 일치를 검사합니다. 미해결 쟁점은 후속 작업을 막습니다. 모델을 호출하지 않습니다.
 
-10. 모니터링: dashboard는 Tk로 1초마다 로컬 상태를 읽습니다. mcp는 사전 검사·기록·인계 초안만 제공하고 실행하지 않습니다.
+10. 모니터링: dashboard는 Tk로 1초마다 로컬 상태를 읽습니다. MCP: plus_preflight · plus_runs · plus_checkpoint_draft · plus_audit · plus_review.
 
 실제 엔진 작업은 비용이 발생할 수 있습니다. 쓰기 목록은 격리 장치가 아닙니다. 신뢰하는 저장소만 사용하세요. 실제 엔진 연결과 모의 작업을 시험했으며 유료 모델 실행은 시험하지 않았습니다.
 

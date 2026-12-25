@@ -143,5 +143,5 @@ class Suite(unittest.TestCase):
         lines = subprocess.check_output([sys.executable,"-B","-m","gplus","mcp",str(EX/"plan.json")],
             input=b"".join(json.dumps(r).encode()+b"\n" for r in requests), timeout=10)
         hello, listing, result = [json.loads(x)["result"] for x in lines.splitlines()]
-        self.assertEqual(len(listing["tools"]), 3)
+        self.assertEqual(len(listing["tools"]), 5)
         self.assertEqual(json.loads(result["content"][0]["text"])["layers"][-1], ["review"])

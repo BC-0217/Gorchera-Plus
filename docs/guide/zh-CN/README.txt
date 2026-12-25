@@ -1,4 +1,10 @@
-Gorchera Plus 0.1.0 | 简体中文使用指南
+Gorchera Plus 0.2.0 | 简体中文使用指南
+
+Windows x64：将 EXE 保存在固定目录中。运行后选 1 注册 Codex，选 2 注册 Claude Code，选 3 输出手动配置 JSON。请先安装相应 CLI，注册后重启客户端。默认使用演示计划。以下 Python 命令仅用于源码版。
+https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.2.0
+
+MCP: plus_preflight {} | plus_runs {} | plus_checkpoint_draft {}
++ plus_audit {"jobs":[{"status":"done"}]} | plus_review {"packet": …} (examples/review.json)
 
 使用 Python 3.11 或更高版本，在仓库根目录运行。示例不调用外部模型。检查计划后，将 PLAN_ID 替换为输出的 id。
 
@@ -27,7 +33,7 @@ python -m gplus mcp examples/plan.json
 
 9. 互审：review 检查已提交的证据、质疑、答复和模型名称。未解决的问题将阻止后续任务。不会调用模型。
 
-10. 监控：dashboard 通过 Tk 每秒读取一次本地状态。mcp 仅提供预检、运行记录和交接草稿，不能执行任务。
+10. 监控：dashboard 通过 Tk 每秒读取一次本地状态。 MCP: plus_preflight · plus_runs · plus_checkpoint_draft · plus_audit · plus_review.
 
 实际引擎任务可能产生费用。声明写入范围并不等于沙箱隔离。请只使用可信仓库。已测试引擎连接和模拟任务，未测试付费模型调用。
 

@@ -1,4 +1,10 @@
-Gorchera Plus 0.1.0 | 日本語ガイド
+Gorchera Plus 0.2.0 | 日本語ガイド
+
+Windows x64：EXE を固定のフォルダーに保存し、1 は Codex、2 は Claude Code、3 は手動設定用 JSON を選びます。対象の CLI を先に導入し、登録後にクライアントを再起動してください。初期設定はデモです。以下の Python コマンドはソース版専用です。
+https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.2.0
+
+MCP: plus_preflight {} | plus_runs {} | plus_checkpoint_draft {}
++ plus_audit {"jobs":[{"status":"done"}]} | plus_review {"packet": …} (examples/review.json)
 
 Python 3.11 以上でリポジトリのルートから実行します。例では外部モデルを呼びません。計画を確認し、PLAN_ID を表示された id に置き換えてください。
 
@@ -27,7 +33,7 @@ python -m gplus mcp examples/plan.json
 
 9. 相互審査：review は提出された根拠、反論、回答、モデル名を照合します。未解決事項があれば後続処理を止めます。モデルは呼びません。
 
-10. 監視：dashboard は Tk で毎秒ローカル状態を読みます。mcp は事前確認、記録、下書きの参照のみで実行できません。
+10. 監視：dashboard は Tk で毎秒ローカル状態を読みます。 MCP: plus_preflight · plus_runs · plus_checkpoint_draft · plus_audit · plus_review.
 
 実際の処理には料金が発生する場合があります。書き込み宣言はサンドボックスではありません。信頼できるリポジトリだけを使用してください。接続と模擬処理は試験済みですが、有料モデルの実行は未試験です。
 
