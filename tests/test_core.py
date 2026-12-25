@@ -1,3 +1,4 @@
+import os
 import json
 import shutil
 import subprocess
@@ -141,7 +142,8 @@ class Suite(unittest.TestCase):
         requests = [dict(jsonrpc="2.0", id=i, method=m, params=p) for i,(m,p) in enumerate([
             ("initialize", {}), ("tools/list", {}), ("tools/call", {"name":"plus_preflight"})])]
         lines = subprocess.check_output([sys.executable,"-B","-m","gplus","mcp",str(EX/"plan.json")],
+            env={**os.environ,"HOME":str(self.root),"USERPROFILE":str(self.root)},
             input=b"".join(json.dumps(r).encode()+b"\n" for r in requests), timeout=10)
         hello, listing, result = [json.loads(x)["result"] for x in lines.splitlines()]
-        self.assertEqual(len(listing["tools"]), 5)
+        self.assertEqual(len(listing["tools"]), 23)
         self.assertEqual(json.loads(result["content"][0]["text"])["layers"][-1], ["review"])

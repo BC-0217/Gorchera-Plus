@@ -49,3 +49,26 @@ class Setup(unittest.TestCase):
         cfg = json.loads(self.config("--plan", str(p)).stdout)
         self.assertEqual(Path(cfg["mcpServers"]["gorchera-plus"]["args"][-1]), p)
         self.assertFalse((self.home / ".gorchera-plus").exists())
+
+    def test_shared_inputs_and_drift(self):
+        cfg = json.loads(self.config("--share","inspect").stdout)["mcpServers"]["gorchera-plus"]
+        cmd = [cfg["command"], *cfg["args"]]
+        p = Path(cmd[-1]).with_name("review.json")
+        def rpc(n, name, args):
+            return (json.dumps(dict(jsonrpc="2.0", id=n, method="tools/call",
+                    params=dict(name="gorchera_"+name,arguments=args)))+"\n").encode()
+        with subprocess.Popen(cmd,env=self.env,stdin=subprocess.PIPE,stdout=subprocess.PIPE) as proc:
+            def request(n,name,args):
+                proc.stdin.write(rpc(n,name,args))
+                proc.stdin.flush()
+                return json.loads(proc.stdout.readline())["result"]
+            result=request(1,"start_job",{"goal":"check"})
+            i=json.loads(result["content"][0]["text"])["id"]
+            status=request(2,"status",{"job_id":i,"wait":True})
+            self.assertEqual(json.loads(status["content"][0]["text"])["status"],"done")
+            p.write_bytes(b"{}")
+            self.assertTrue(request(3,"start_job",{"goal":"changed"})["isError"])
+            proc.stdin.close()
+            proc.wait(timeout=5)
+        r=subprocess.run(cmd,input=b"",env=self.env,capture_output=True,timeout=5)
+        self.assertNotEqual(r.returncode,0)

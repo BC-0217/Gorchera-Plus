@@ -1,7 +1,14 @@
-Gorchera Plus 0.2.0 | 简体中文使用指南
+Gorchera Plus 0.3.0 | 简体中文使用指南
 
 Windows x64：将 EXE 保存在固定目录中。运行后选 1 注册 Codex，选 2 注册 Claude Code，选 3 输出手动配置 JSON。请先安装相应 CLI，注册后重启客户端。默认使用演示计划。以下 Python 命令仅用于源码版。
-https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.2.0
+https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.3.0
+
+无需安装原版 Gorchera 即可使用 23 个 MCP 工具。第二步按 Enter 仅本地验证，选 1 使用 Codex，选 2 使用 Claude Code。AI 需要登录并同意费用。默认不发送文件；--share 传入指定的 inspect 输入。支持并行任务和串行任务链。在 review 状态查看结果与差异。批准仅将结果传给下一步，不修改原文件。请核对提供商记录后再恢复 interrupted 任务。下文的外部引擎仅用于旧版 run --engine。
+
+gorchera_start_job {"goal":"Review","request_id":"review-001"}
+gorchera_status {"job_id":"ID","wait":true}
+gorchera_artifacts {"job_id":"ID"}
+gorchera_diff {"job_id":"ID"}
 
 MCP: plus_preflight {} | plus_runs {} | plus_checkpoint_draft {}
 + plus_audit {"jobs":[{"status":"done"}]} | plus_review {"packet": …} (examples/review.json)

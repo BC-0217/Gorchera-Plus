@@ -25,18 +25,26 @@ def example():
     return folder / "plan.json"
 
 
-def command(file):
+def command(file, provider="local", model="", job=None, instance="manual"):
     file = file.resolve(strict=True)
     plan(read_json(file), file.parent)
     if getattr(sys, "frozen", False):
         prefix = [sys.executable]
     else:
         prefix = [sys.executable, "-I", str(Path(__file__).resolve().parents[1] / "launch.py")]
-    return prefix + ["mcp", str(file)]
+    from .worker import pin, command as worker_command
+    extra = ["--instance",instance]
+    if provider != "local":
+        worker_command(provider,model)
+        extra.extend(["--provider",provider,"--model",model])
+    if job:
+        stamp = pin(read_json(file),file.parent,job,provider,model)
+        extra.extend(["--share",job,"--pin",stamp])
+    return prefix + ["mcp", *extra, str(file)]
 
 
-def install(client, file=None):
-    args = command(file if file else example())
+def install(client, file=None, provider="local", model="", job=None):
+    args = command(file if file else example(),provider,model,job,client)
     config = {"mcpServers": {NAME: {"command": args[0], "args": args[1:]}}}
     if client == "json":
         return config

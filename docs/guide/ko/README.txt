@@ -1,7 +1,14 @@
-Gorchera Plus 0.2.0 | 한국어 안내서
+Gorchera Plus 0.3.0 | 한국어 안내서
 
 Windows x64: EXE를 고정 폴더에 저장하고 실행하세요. 1은 Codex, 2는 Claude Code, 3은 수동 설정 JSON입니다. 해당 CLI를 설치한 뒤 등록하고 클라이언트를 재시작하세요. 기본값은 예제입니다. 아래 Python 명령은 소스 사용 시에만 필요합니다.
-https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.2.0
+https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.3.0
+
+원본 Gorchera 없이 MCP 도구 23개를 씁니다. 두 번째 화면에서 Enter는 로컬 검증, 1은 Codex, 2는 Claude Code입니다. AI 작업자는 로그인과 비용 동의가 필요합니다. 기본값은 파일 전송 없음입니다. --share는 지정한 inspect 입력을 전달합니다. 병렬 작업과 순차 체인을 지원합니다. review에서 결과와 차이를 검토하세요. 승인은 다음 단계에만 반영되며 원본을 바꾸지 않습니다. interrupted는 제공자 기록 확인 후에만 재개하세요. 아래 별도 엔진 설명은 기존 run --engine 경로에만 해당합니다.
+
+gorchera_start_job {"goal":"Review","request_id":"review-001"}
+gorchera_status {"job_id":"ID","wait":true}
+gorchera_artifacts {"job_id":"ID"}
+gorchera_diff {"job_id":"ID"}
 
 MCP: plus_preflight {} | plus_runs {} | plus_checkpoint_draft {}
 + plus_audit {"jobs":[{"status":"done"}]} | plus_review {"packet": …} (examples/review.json)

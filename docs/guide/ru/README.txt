@@ -1,7 +1,14 @@
-Gorchera Plus 0.2.0 | Руководство на русском
+Gorchera Plus 0.3.0 | Руководство на русском
 
 Windows x64: сохраните EXE в постоянной папке. Выберите 1 для Codex, 2 для Claude Code или 3 для ручной настройки JSON. Заранее установите нужный CLI, после регистрации перезапустите клиент. По умолчанию используется пример. Команды Python ниже нужны только для запуска из исходников.
-https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.2.0
+https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.3.0
+
+Все 23 инструмента MCP работают без исходного Gorchera. Второй выбор: Enter — локальная проверка, 1 — Codex, 2 — Claude Code. Для ИИ нужны вход и согласие на расходы. Файлы не отправляются без --share, который передаёт выбранные входы inspect. Есть параллельные задачи и последовательные цепочки. В review проверьте результат и изменения. Одобрение передаёт результат дальше, не меняя исходники. Перед возобновлением interrupted сверьте записи поставщика. Внешний движок нужен лишь для прежнего run --engine.
+
+gorchera_start_job {"goal":"Review","request_id":"review-001"}
+gorchera_status {"job_id":"ID","wait":true}
+gorchera_artifacts {"job_id":"ID"}
+gorchera_diff {"job_id":"ID"}
 
 MCP: plus_preflight {} | plus_runs {} | plus_checkpoint_draft {}
 + plus_audit {"jobs":[{"status":"done"}]} | plus_review {"packet": …} (examples/review.json)

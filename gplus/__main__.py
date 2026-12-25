@@ -9,6 +9,8 @@ from .contracts import read_json, plan, digest, require
 from .workflow import audit, run, handoff, review
 from .engine import Engine
 from .setup import install
+from .native import Native, TOOLS
+from .worker import pin, scope, command as worker_command
 
 def output(obj):
     print(json.dumps(obj, ensure_ascii=False, indent=2))
@@ -46,7 +48,7 @@ def monitor(folder):
     tick()
     w.mainloop()
 
-def serve(spec,base,folder):
+def serve(spec,base,folder,native):
     # The agent sees a single operator-selected plan; no arbitrary filesystem or shell tools.
     tools={"plus_preflight":lambda:preflight(spec,base),
            "plus_runs":lambda:summary(folder),
@@ -60,7 +62,7 @@ def serve(spec,base,folder):
             method=req["method"]
             if method=="initialize":
                 result={"protocolVersion":"2024-11-05","capabilities":{"tools":{}},
-                        "serverInfo":{"name":"gorchera-plus","version":"0.2.0"}}
+                        "serverInfo":{"name":"gorchera-plus","version":"0.3.0"}}
             elif method=="ping": result={}
             elif method=="tools/list":
                 result={"tools":[{"name":k,"description":desc,"inputSchema":{"type":"object",
@@ -72,12 +74,27 @@ def serve(spec,base,folder):
                     result["tools"].append({"name":name,"description":desc,"inputSchema":{
                         "type":"object","properties":{field:{"type":kind}},
                         "required":[field],"additionalProperties":False}})
+                for tool in TOOLS.values():
+                    item=tool.copy()
+                    if item["name"] in ("gorchera_start_job","gorchera_start_chain"):
+                        mode="Local validation only; no goal implementation." if native.provider=="local" else (
+                            "Uses "+native.provider+" "+native.model+"; obtain consent before submitting.")
+                        item["description"]=mode+" "+item["description"]
+                    result["tools"].append(item)
             elif method=="tools/call":
                 params=req["params"]
                 args=params.get("arguments",{})
                 name=params["name"]
                 require(isinstance(args,dict),"expected object")
-                if name=="plus_audit":
+                if name in TOOLS:
+                    try:
+                        data=native.call(name,args)
+                    except (KeyError,ValueError) as exc:
+                        message="Unknown ID" if isinstance(exc,KeyError) else str(exc)
+                        print(json.dumps({"jsonrpc":"2.0","id":ident,"result":{"isError":True,
+                            "content":[{"type":"text","text":message}]}}),flush=True)
+                        continue
+                elif name=="plus_audit":
                     require(set(args)=={"jobs"} and isinstance(args["jobs"],list),"expected jobs")
                     data=audit(args["jobs"])
                 elif name=="plus_review":
@@ -98,10 +115,16 @@ def preflight(spec,base):
     return {"id":p["id"],"layers":p["layers"],"slots":p["slots"],
             "routes":{i:j["args"]["role_overrides"] for i,j in p["jobs"].items() if "args" in j}}
 
+def server_options(p):
+    p.add_argument("--provider",choices=("local","codex","claude"),default="local")
+    p.add_argument("--model",default="")
+    p.add_argument("--share",help="Pin and share text files of one inspect job")
+
 def main():
     parser=argparse.ArgumentParser(description="Local-first Gorchera companion")
     sub=parser.add_subparsers(dest="cmd",required=True)
-    setup=sub.add_parser("install",help="Register a read-only MCP server or print JSON")
+    setup=sub.add_parser("install",help="Register a local MCP server or print JSON")
+    server_options(setup)
     setup.add_argument("client",choices=("codex","claude","json"))
     setup.add_argument("--plan",type=Path,help="Use a trusted plan instead of the local demo")
     sub.add_parser("doctor").add_argument("engine")
@@ -110,13 +133,17 @@ def main():
     for name in ("plan","run","dashboard","mcp","status"):
         p=sub.add_parser(name)
         p.add_argument("file",type=Path,help="plan JSON")
+        if name=="mcp":
+            server_options(p)
+            p.add_argument("--pin")
+            p.add_argument("--instance",default="manual",choices=("manual","codex","claude","json"))
         if name=="run":
             p.add_argument("--approve",required=True)
             p.add_argument("--engine",help="separately installed Gorchera binary")
             p.add_argument("--seconds",type=int,default=120,choices=range(1,3601),metavar="1..3600")
     a=parser.parse_args()
     if a.cmd=="install":
-        print(json.dumps(install(a.client,a.plan), indent=2))
+        print(json.dumps(install(a.client,a.plan,a.provider,a.model,a.share), indent=2))
         return 0
     if a.cmd=="doctor":
         with tempfile.TemporaryDirectory() as root, Engine(a.engine,root) as eng:
@@ -129,7 +156,28 @@ def main():
     base=a.file.resolve().parent
     folder=base/".gplus"
     if a.cmd=="plan": output(plan(obj,base))
-    elif a.cmd=="mcp": serve(obj,base,folder)
+    elif a.cmd=="mcp":
+        if a.provider!="local":
+            worker_command(a.provider,a.model)
+        def guard():
+            if a.provider=="local" and not a.share:
+                require(read_json(a.file)==obj,"Plan changed")
+                plan(obj,base)
+            if a.share:
+                require(a.pin and a.pin==pin(read_json(a.file),base,a.share,a.provider,a.model),
+                        "Input drift: recheck files and register again")
+        files,entry=scope(obj,base,a.share)
+        if a.share:
+            require(a.pin==digest([str(base),a.share,entry,files,a.provider,a.model]),"Input pin mismatch")
+        slots=obj["policy"].get("slots",2)
+        require(type(slots)==int and 1<=slots<=8,"Invalid slots")
+        key=digest([str(a.file.resolve()),a.provider,a.model,a.instance,a.share,a.pin])
+        root=Path.home()/".gorchera-plus"/"runs"/key
+        native=Native(root,files,slots,a.provider,a.model,guard=guard)
+        try:
+            serve(obj,base,folder,native)
+        finally:
+            native.close()
     elif a.cmd=="dashboard": monitor(folder)
     elif a.cmd=="status": output(summary(folder))
     else:
