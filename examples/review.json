@@ -1,0 +1,60 @@
+{
+  "opinions": [
+    {
+      "id": "a",
+      "position": "Stop on failure",
+      "requested_model": "simulation-a",
+      "actual_model": "simulation-a",
+      "evidence": [
+        "fixture: one failed check"
+      ]
+    },
+    {
+      "id": "b",
+      "position": "Retry transient errors",
+      "requested_model": "simulation-b",
+      "actual_model": "simulation-b",
+      "evidence": [
+        "fixture: one failed check"
+      ]
+    }
+  ],
+  "challenges": [
+    {
+      "from": "a",
+      "to": "b",
+      "text": "What if the input is invalid?",
+      "evidence": [
+        "fixture: one failed check"
+      ]
+    },
+    {
+      "from": "b",
+      "to": "a",
+      "text": "What about network timeouts?",
+      "evidence": [
+        "fixture: one failed check"
+      ]
+    }
+  ],
+  "responses": [
+    {
+      "from": "b",
+      "to": "a",
+      "text": "Reject invalid input.",
+      "evidence": [
+        "fixture: one failed check"
+      ]
+    },
+    {
+      "from": "a",
+      "to": "b",
+      "text": "Check status before retrying.",
+      "evidence": [
+        "fixture: one failed check"
+      ]
+    }
+  ],
+  "decision": "Reject invalid inputs and reconcile uncertain jobs.",
+  "unresolved": []
+}

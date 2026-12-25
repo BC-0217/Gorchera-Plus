@@ -1,0 +1,39 @@
+{
+  "policy": {
+    "rules": [
+      "Use local fixtures only."
+    ],
+    "engine_allowed": false,
+    "slots": 2
+  },
+  "jobs": [
+    {
+      "id": "inspect",
+      "mode": "inspect",
+      "inputs": [
+        "review.json"
+      ]
+    },
+    {
+      "id": "verify",
+      "mode": "verify",
+      "inputs": [
+        "review.json"
+      ],
+      "expected": {
+        "review.json": "bca2d7d8ebefb490ffcd9b7d6af1d83e5f2bc2146224803e26da2dee1a1ab367"
+      }
+    },
+    {
+      "id": "review",
+      "mode": "review",
+      "inputs": [
+        "review.json"
+      ],
+      "needs": [
+        "inspect",
+        "verify"
+      ]
+    }
+  ]
+}

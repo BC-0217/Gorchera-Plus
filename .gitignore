@@ -1,0 +1,10 @@
+.gplus/
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+.env*
+*.local.json
+*.log
