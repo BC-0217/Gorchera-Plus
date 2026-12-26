@@ -1,6 +1,6 @@
 # Gorchera Plus
 
-**Windows x64 · v0.6.0**　[메인 EXE / Standalone](https://github.com/BC-0217/Gorchera-Plus/releases/download/v0.6.0/GorcheraPlus.exe) · [선택형 관리 화면 / Optional dashboard](https://github.com/BC-0217/Gorchera-Plus/releases/download/v0.6.0/GorcheraProviders.exe) · [SHA-256](https://github.com/BC-0217/Gorchera-Plus/releases/download/v0.6.0/SHA256SUMS.txt)
+**Windows x64 · v0.6.0** · [메인 EXE / Standalone](https://github.com/BC-0217/Gorchera-Plus/releases/download/v0.6.0/GorcheraPlus.exe) · [선택형 관리 화면 / Optional dashboard](https://github.com/BC-0217/Gorchera-Plus/releases/download/v0.6.0/GorcheraProviders.exe) · [SHA-256](https://github.com/BC-0217/Gorchera-Plus/releases/download/v0.6.0/SHA256SUMS.txt)
 
 **GorcheraPlus.exe 하나로 실행됩니다.** 직접 실행하면 설치 메뉴와 선택형 관리 화면 안내가 표시됩니다.
 MCP 모드에서는 메뉴를 띄우지 않습니다. GorcheraProviders.exe는 설치하거나 계속 켜 둘 필요가 없습니다.
@@ -8,6 +8,8 @@ MCP 모드에서는 메뉴를 띄우지 않습니다. GorcheraProviders.exe는 �
 **실행 전에 작업 계획을 검토하고, 실행 후에는 검증 근거와 미해결 이슈를 확인하는 로컬 CLI·MCP 도구입니다.**
 
 An independent Python companion for [Gorchera](https://github.com/knewstimek/gorchera). Try the local example without API keys or an engine. This is not an upstream fork or distribution.
+
+## 사용 설명서 · Full guides · 7 languages
 
 | Language | Plain-text guide |
 | --- | --- |
@@ -61,7 +63,7 @@ An independent Python companion for [Gorchera](https://github.com/knewstimek/gor
    자연어에서 난이도나 업무를 추정하지 않습니다. 예: `plus_start_batch` 인자:
 
 ```json
-{"request_id":"managed-01","goals":[{"goal":"검토할 내용","task_type":"review"},{"goal":"작성할 내용","task_type":"writing"}]}
+{"request_id":"managed-01","goals":[{"goal":"Review the proposal","task_type":"review"},{"goal":"Draft the summary","task_type":"writing"}]}
 ```
 
 - `policy_wait`는 설정 불일치 또는 사용 가능한 업무 후보 없음, `quota_wait`는 한도 보류입니다.
@@ -94,16 +96,16 @@ An independent Python companion for [Gorchera](https://github.com/knewstimek/gor
 - `gemini-web:default`: 사용자가 별도로 준비한 로컬 웹 브리지 `127.0.0.1:8765/gemini`에 연결합니다.
   브라우저 실행·로그인·모델 지정은 Plus가 하지 않습니다. 웹 요청은 경로당 동시 1개, 직렬화된 본문 32 KiB 이내입니다.
   실패 또는 취소 시 웹에서 이미 실행되었을 수 있으므로 실제 처리 여부를 확인하세요.
-- `manual:이름`: 전용 연동이 없는 사이트용 수동 방식입니다. 자동 작업자와 섞으면 명시적으로 지정해야 합니다.
+- `manual:LABEL`: 전용 연동이 없는 사이트용 수동 방식입니다. 자동 작업자와 섞으면 명시적으로 지정해야 합니다.
   수동 인계는 자동 슬롯을 차지하지 않습니다. 수동 모드에서만 도구 2개가 추가됩니다(총 27개).
   웹 경로와 text CLI는 `--share`와 조합할 수 없습니다. 답변은 12,000자 이내입니다.
 
 ### 수동 웹앱 사용 순서
 
-1. `gorchera_start_job {"goal":"질문","workers":["manual:chatgpt"]}` 호출 후 작업 ID를 받습니다.
+1. `gorchera_start_job {"goal":"Question","workers":["manual:chatgpt"]}` 호출 후 작업 ID를 받습니다.
 2. `plus_scheduler {}`의 manual_pending 또는 `awaiting_reply` 상태를 확인합니다.
 3. `plus_web_request {"job_id":"ID"}`에서 **prompt만** 복사해 웹앱에 전달합니다. ticket은 웹앱에 보내지 않습니다.
-4. `plus_web_reply {"job_id":"ID","ticket":"발급값","answer":"실제 답변"}`을 호출합니다.
+4. `plus_web_reply {"job_id":"ID","ticket":"TICKET","answer":"ANSWER"}`을 호출합니다.
    티켓은 30분·해당 작업 시도에 한해 일회용입니다. 서버 재시작/만료 시 새로 조회하세요.
 5. 출처와 모델이 자동 검증된 답이 아닙니다. `gorchera_artifacts`로 확인 후 별도로 승인/거절합니다.
 
@@ -144,7 +146,7 @@ MODEL_A, MODEL_B를 실제 사용 가능한 모델 ID로 바꾸세요. 기존 �
 python -I launch.py install json --worker codex:MODEL_A:2 --worker claude:MODEL_B:1
 ```
 
-- `--worker 제공자:모델[:동시수]`는 반복 가능하며 `--provider/--model`과 함께 쓰지 않습니다.
+- `--worker PROVIDER:MODEL[:CAPACITY]`는 반복 가능하며 `--provider/--model`과 함께 쓰지 않습니다.
   전체 상한은 계획의 `policy.slots`(기본 2), 개별 상한은 기본 1입니다. 위 예시에서 3개 동시 실행에는
   slots 3 이상이 필요합니다. 같은 제공자의 모델들은 한도 보류를 공유합니다(동일 서버 기록 내).
 - 이 모드는 25개 도구를 제공합니다. `plus_scheduler {}`로 실행 중인 작업·모델별 점유·보류를 봅니다.
@@ -178,7 +180,7 @@ python -I launch.py install json --worker codex:MODEL_A:2 --worker claude:MODEL_
 ### 1. 호스트와 작업자를 구분하세요 / Choose host and worker separately
 
 - **Host:** 등록할 클라이언트입니다. EXE 실행 후 1 Codex, 2 Claude Code, 3 수동 JSON 중 고릅니다.
-- **Worker:** 두 번째 질문에서 Enter는 로컬 검증만, 1은 Codex, 2는 Claude Code입니다. AI를 선택하면 실제 사용 가능한 모델 ID를 입력하고 비용 및 전송을 확인하세요. 호스트와 작업자는 달라도 됩니다.
+- **Worker:** 두 번째 질문에서 Enter는 로컬 검증만, 1은 Codex, 2는 Claude Code, 3은 Gemini CLI, 4는 agy입니다. AI를 선택하면 실제 사용 가능한 모델 ID를 입력하고 비용 및 전송을 확인하세요. 호스트와 작업자는 달라도 됩니다.
 - **Local** means plan validation (or syntax and hashes of explicitly shared files), not natural-language task implementation. A local `done` does **not** mean an AI fulfilled a goal. No API key, Python or AI worker is needed for local checks in the Windows EXE.
 - **AI** requires a separately installed, signed-in provider CLI and permission to send goals. The provider may bill you. Use a trusted host; every authorized client of this server can submit work. Use local mode when reviewing unknown projects. Single-provider mode does not switch providers. A configured pool may retry confirmed quota refusals on other eligible routes. No project files are shared by default.
 
@@ -253,7 +255,7 @@ Use the `gorchera_*` tools **from this server**, not another installation. Check
   - Other stdio clients: `.\GorcheraPlus.exe install json` prints configuration. Merge only the new server entry into the client's supported format. It does not register automatically.
 - To connect an existing project, append `--plan "C:\work\trusted\plan.json"` to the selected command. Otherwise the installer creates a demo in `~/.gorchera-plus/demo`. Never label demo hashes or results as project evidence. Inspect the trusted plan, rules and paths before registration. Use a dedicated directory: plus_runs can expose other run records in the same folder.
 - **Source alternative** (Python 3.11+, no pip dependencies): from a permanent checkout run `python -I launch.py install codex`, `python -I launch.py install claude` or `python -I launch.py install json`. Keep both Python and the checkout in place.
-- Restart the client, check that all 23 tools appear, then call `plus_preflight` with `{}`. For the demo expect `layers: [["inspect","verify"],["review"]]` and `slots: 2`. If tools are unavailable, check `codex mcp get gorchera-plus` or `claude mcp get gorchera-plus` and verify paths. Report registration separately from a successful tool call.
+- Restart the client, check for 23 tools in the default configuration (25 in a pool, 27 with manual handoff), then call `plus_preflight` with `{}`. For the demo expect `layers: [["inspect","verify"],["review"]]` and `slots: 2`. If tools are unavailable, check `codex mcp get gorchera-plus` or `claude mcp get gorchera-plus` and verify paths. Report whether registration succeeded and whether the tool call succeeded as two separate results.
 
 ### Choose a tool by intent
 
@@ -299,7 +301,7 @@ python -m gplus review examples/review.json
 7. **사용량** — 입력 바이트와 지시문 길이를 제한합니다. 보고되지 않은 토큰은 0으로 보지 않습니다.
 8. **인계** — handoff는 실행 기록에서 상태별 건수와 해시를 추출합니다. RepoPlane 초안만 만들며 전송하지 않습니다.
 9. **상호 검토** — review는 제출한 의견의 근거·반박·답변과 모델명 일치를 검사합니다. 미해결 쟁점은 후속 작업을 막습니다. 모델을 호출하지 않습니다.
-10. **모니터링** — dashboard는 Tk로 1초마다 로컬 상태를 읽습니다. mcp는 사전 검사·기록·인계 초안과 입력 데이터 분석·상호 검토를 제공하며 작업을 실행하지 않습니다.
+10. **모니터링** — dashboard는 Tk로 1초마다 로컬 상태를 읽습니다. MCP의 계획·검토 도구 다섯 개는 작업을 실행하지 않습니다. 별도 작업 제어 도구는 작업을 시작할 수 있습니다.
 
 ## 기존 계획 상태 확인과 MCP 연결
 
@@ -365,3 +367,5 @@ python -m unittest discover -s tests -v
 ```
 
 0.3.0은 독립 엔진에서 Codex·Claude Code로 각각 실제 텍스트 자문 응답을 확인했습니다. 병렬 검증은 시험용 CLI 두 개로 진행했습니다. 실제 프로젝트의 자동 빌드나 원본 적용은 검증 범위가 아닙니다. 원본 엔진 소스나 실행 파일은 포함하지 않습니다.
+
+v0.6.0: 자동 테스트 66개와 Windows 단독 EXE의 프로필 생성·덮어쓰기 방지, MCP 23/25/27개 도구 구성, 슬롯 변경 및 수동 승인을 확인했습니다. GUI 화면과 실제 계정의 한도 전환은 검증하지 않았습니다.
