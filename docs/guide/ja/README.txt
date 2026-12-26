@@ -1,7 +1,9 @@
-Gorchera Plus 0.3.0 | 日本語ガイド
+Gorchera Plus 0.6.0 | 日本語ガイド
+必要なのは GorcheraPlus.exe のみです。管理画面 GorcheraProviders.exe は任意です。
+MCP: 23 (default) / 25 (--worker) / 27 (manual) · CLI: 1 Codex / 2 Claude Code / 3 Gemini / 4 agy
 
 Windows x64：EXE を固定のフォルダーに保存し、1 は Codex、2 は Claude Code、3 は手動設定用 JSON を選びます。対象の CLI を先に導入し、登録後にクライアントを再起動してください。初期設定はデモです。以下の Python コマンドはソース版専用です。
-https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.3.0
+https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.6.0
 
 元の Gorchera なしで 23 個の MCP ツールを使用できます。次の画面で Enter はローカル検証、1 は Codex、2 は Claude Code です。AI にはログインと費用の承認が必要です。標準ではファイルを送信しません。--share で指定した inspect 入力を渡します。並列処理と順次処理に対応。review で成果物と差分を確認します。承認は次の段階にのみ反映され、元のファイルは変更しません。interrupted は履歴を確認してから再開します。別のエンジンは従来の run --engine 専用です。
 

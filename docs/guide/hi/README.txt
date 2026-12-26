@@ -1,7 +1,9 @@
-Gorchera Plus 0.3.0 | हिन्दी मार्गदर्शिका
+Gorchera Plus 0.6.0 | हिन्दी मार्गदर्शिका
+केवल GorcheraPlus.exe ज़रूरी है। GorcheraProviders.exe एक वैकल्पिक डैशबोर्ड है।
+MCP: 23 (default) / 25 (--worker) / 27 (manual) · CLI: 1 Codex / 2 Claude Code / 3 Gemini / 4 agy
 
 Windows x64: EXE को स्थायी फ़ोल्डर में रखें। Codex के लिए 1, Claude Code के लिए 2 या मैन्युअल JSON के लिए 3 चुनें। पहले संबंधित CLI स्थापित करें और पंजीकरण के बाद क्लाइंट फिर से शुरू करें। शुरुआती योजना एक उदाहरण है। नीचे दिए Python कमांड केवल स्रोत कोड के लिए हैं।
-https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.3.0
+https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.6.0
 
 सभी 23 MCP टूल मूल Gorchera के बिना चलते हैं। दूसरे चरण में Enter स्थानीय जाँच, 1 Codex और 2 Claude Code चुनता है। AI के लिए लॉगिन और शुल्क की अनुमति आवश्यक है। डिफ़ॉल्ट रूप से कोई फ़ाइल नहीं भेजी जाती। --share चुने गए inspect इनपुट भेजता है। समानांतर काम और क्रमिक श्रृंखलाएँ उपलब्ध हैं। review में परिणाम और अंतर जाँचें। स्वीकृति केवल अगले चरण को परिणाम देती है, मूल फ़ाइल नहीं बदलती। interrupted काम फिर शुरू करने से पहले प्रदाता का रिकॉर्ड जाँचें। अलग इंजन केवल पुराने run --engine के लिए है।
 

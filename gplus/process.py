@@ -39,9 +39,9 @@ def windows_group(proc):
     return lambda: close(job)
 
 
-def dispatch(argv, folder, env, out, payload, stop, timeout):
+def dispatch(argv, folder, env, out, payload, stop, timeout, stderr=subprocess.DEVNULL):
     proc = subprocess.Popen(argv, cwd=folder, env=env, stdin=subprocess.PIPE, stdout=out,
-                            stderr=subprocess.DEVNULL, start_new_session=os.name != "nt")
+                            stderr=stderr, start_new_session=os.name != "nt")
     release = None
     writer = None
     errors = []
@@ -61,7 +61,8 @@ def dispatch(argv, folder, env, out, payload, stop, timeout):
         writer.start()
         end = time.monotonic() + timeout
         while proc.poll() is None:
-            if stop.wait(.1) or time.monotonic() >= end or out.tell() > 524288:
+            if stop.wait(.1) or time.monotonic() >= end or out.tell() > 524288 or (
+                    hasattr(stderr, "tell") and stderr.tell() > 524288):
                 raise TimeoutError("cancelled, timed out or exceeded output budget")
     finally:
         if release:

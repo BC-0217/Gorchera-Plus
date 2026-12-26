@@ -21,6 +21,22 @@ class Setup(unittest.TestCase):
                                "install", "json", *args], cwd=self.home, env=self.env,
                               capture_output=True, timeout=10)
 
+    def test_profile_without_manager(self):
+        def cli(*args):
+            return subprocess.run([sys.executable, "-I", "-B", str(ROOT / "launch.py"),
+                                   "profile", *args], cwd=self.home, env=self.env,
+                                  capture_output=True, timeout=10)
+        init = cli("init", "--worker", "manual:example", "--slots", "3", "--enable")
+        self.assertEqual(init.returncode, 0, init.stderr)
+        profile = json.loads(init.stdout)
+        self.assertTrue(profile["workers"][0]["enabled"])
+        self.assertEqual(profile["slots"], 3)
+        self.assertNotEqual(cli("init", "--worker", "manual:other").returncode, 0)
+        self.assertEqual(json.loads(cli("show").stdout), profile)
+        export = self.config("--managed")
+        self.assertEqual(export.returncode, 0, export.stderr)
+        self.assertIn("--manager-pin", json.loads(export.stdout)["mcpServers"]["gorchera-plus-managed"]["args"])
+
     def test_portable_stdio(self):
         r = self.config()
         self.assertEqual(r.returncode, 0, r.stderr)

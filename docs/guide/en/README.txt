@@ -1,7 +1,9 @@
-Gorchera Plus 0.3.0 | English guide
+Gorchera Plus 0.6.0 | English guide
+Only GorcheraPlus.exe is required. GorcheraProviders.exe is an optional dashboard.
+MCP: 23 (default) / 25 (--worker) / 27 (manual) · CLI: 1 Codex / 2 Claude Code / 3 Gemini / 4 agy
 
 Windows x64: keep the EXE in a permanent folder. Run it and select 1 for Codex, 2 for Claude Code or 3 for manual JSON. Install the chosen CLI first, then restart the client after registration. The default plan is a demo. Python commands below are for source users only.
-https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.3.0
+https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.6.0
 
 All 23 MCP tools work without upstream Gorchera. At the second prompt Enter selects local checks, 1 Codex and 2 Claude Code. AI workers require login and cost approval. No files are sent by default; --share passes the selected inspect inputs. Jobs can run in parallel or in sequential chains. Inspect artifacts and diffs at review. Approval carries proposals forward without changing originals. Reconcile interrupted work before resuming. The separate engine below applies only to legacy run --engine.
 

@@ -1,7 +1,9 @@
-Gorchera Plus 0.3.0 | Guide en français
+Gorchera Plus 0.6.0 | Guide en français
+Seul GorcheraPlus.exe est requis. Le tableau de bord GorcheraProviders.exe est facultatif.
+MCP: 23 (default) / 25 (--worker) / 27 (manual) · CLI: 1 Codex / 2 Claude Code / 3 Gemini / 4 agy
 
 Windows x64 : conservez l’EXE dans un dossier fixe. Choisissez 1 pour Codex, 2 pour Claude Code ou 3 pour le JSON manuel. Installez d’abord la CLI correspondante, puis redémarrez le client après inscription. Le plan initial est une démo. Les commandes Python ci-dessous concernent uniquement le code source.
-https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.3.0
+https://github.com/BC-0217/Gorchera-Plus/releases/tag/v0.6.0
 
 Les 23 outils MCP fonctionnent sans Gorchera. Deuxième choix : Entrée pour le contrôle local, 1 pour Codex, 2 pour Claude Code. L’IA nécessite une connexion et un accord sur les frais. Aucun fichier par défaut ; --share transmet les entrées inspect choisies. Tâches parallèles ou chaînes séquentielles. En review, vérifiez les résultats et différences. L’approbation transmet la proposition sans modifier les originaux. Vérifiez les traces du fournisseur avant de reprendre une tâche interrupted. Le moteur externe ne concerne que l’ancien run --engine.
 
